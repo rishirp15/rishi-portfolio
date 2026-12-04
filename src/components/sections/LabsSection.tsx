@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { REVEAL_EASE, Reveal } from '../ui/Reveal';
+import { SectionHeader } from '../ui/SectionHeader';
 import { SpotlightCard } from '../ui/SpotlightCard';
 
 type LabTab = 'muril' | 'rag' | 'nl2sql';
@@ -21,21 +22,21 @@ const HI_WORDS = new Set([
   'mujhe', 'kal', 'jaana', 'hai', 'aaj', 'hum', 'kya', 'kar', 'rahe', 'hain',
   'mera', 'naam', 'bahut', 'accha', 'nahi', 'haan', 'bhai', 'chalo', 'dekho',
   'samajh', 'gaya', 'kaise', 'ho', 'sab', 'theek', 'yaar', 'abhi', 'bhi',
-  'aur', 'mein', 'se', 'ko', 'ka', 'ki', 'ke', 'par', 'ghar', 'kaam',
+  'aur', 'mein', 'se', 'ko', 'ka', 'ki', 'ke', 'par', 'ghar', 'kaam', 'karna',
 ]);
 
 const MR_WORDS = new Set([
   'mala', 'udya', 'jaycha', 'aahe', 'kay', 'kartoy', 'kasa', 'aahes', 'ho',
   'nahi', 'khup', 'chhan', 'majha', 'nav', 'aapan', 'bagh', 'samajla', 'atta',
   'pan', 'ani', 'madhe', 'la', 'cha', 'chi', 'che', 'ghari', 'kaam', 'bhetuya',
-  'tu', 'me', 'kuthay', 'zala',
+  'tu', 'me', 'kuthay', 'zala', 'dyaycha',
 ]);
 
 const TE_WORDS = new Set([
   'nenu', 'repu', 'velthunnanu', 'undi', 'emi', 'chestunnav', 'ela', 'unnav',
   'chala', 'bagundi', 'ledu', 'avunu', 'naa', 'peru', 'manam', 'choodu',
   'ardham', 'ayindi', 'ippudu', 'kuda', 'mariyu', 'lo', 'ki', 'ni', 'intiki',
-  'pani', 'vasta', 'cheppu',
+  'pani', 'vasta', 'cheppu', 'velli', 'chestunnanu',
 ]);
 
 const CODEMIX_PRESETS = [
@@ -59,7 +60,6 @@ function classifyToken(raw: string, hintBias: LangCode): { token: string; lang: 
   if (MR_WORDS.has(clean)) return { token: raw, lang: 'mr' };
   if (TE_WORDS.has(clean)) return { token: raw, lang: 'te' };
   if (HI_WORDS.has(clean)) return { token: raw, lang: 'hi' };
-  // Common Indic endings heuristic when ambiguous
   if (/(aahe|oy|nar|cha|chi|che)$/.test(clean) && hintBias === 'mr') {
     return { token: raw, lang: 'mr' };
   }
@@ -72,22 +72,26 @@ function classifyToken(raw: string, hintBias: LangCode): { token: string; lang: 
   return { token: raw, lang: 'en' };
 }
 
-const LANG_STYLE: Record<LangCode, { label: string; cls: string }> = {
+const LANG_STYLE: Record<LangCode, { label: string; cls: string; barCls: string }> = {
   hi: {
     label: 'HI',
     cls: 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+    barCls: 'bg-amber-400',
   },
   mr: {
     label: 'MR',
     cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    barCls: 'bg-emerald-400',
   },
   te: {
     label: 'TE',
     cls: 'border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300',
+    barCls: 'bg-sky-400',
   },
   en: {
     label: 'EN',
     cls: 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
+    barCls: 'bg-slate-400/70',
   },
 };
 
@@ -164,6 +168,12 @@ SELECT region,
 FROM q4
 ORDER BY revenue DESC
 LIMIT 5;`,
+    previewColumns: ['region', 'revenue', 'anomaly_z'],
+    previewRows: [
+      ['West-IN', '₹48.2L', '+1.64'],
+      ['South-IN', '₹41.7L', '+0.92'],
+      ['North-IN', '₹33.1L', '-0.18'],
+    ],
     latency: '18 ms (simulated)',
   },
   {
@@ -181,6 +191,12 @@ GROUP BY c.id, c.email
 HAVING COUNT(o.id) >= 3
    AND SUM(CASE WHEN o.status = 'returned' THEN 1 ELSE 0 END) = 0
 ORDER BY lifetime_spend DESC;`,
+    previewColumns: ['id', 'order_count', 'lifetime_spend'],
+    previewRows: [
+      ['cust_104', '7', '₹32,400'],
+      ['cust_289', '5', '₹24,950'],
+      ['cust_412', '4', '₹18,120'],
+    ],
     latency: '14 ms (simulated)',
   },
 ];
@@ -200,6 +216,7 @@ export function LabsSection() {
   // Lab 3 state
   const [sqlIdx, setSqlIdx] = useState(0);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [visibleLines, setVisibleLines] = useState(99);
 
   const tokens = useMemo(() => {
     return inputText
@@ -219,6 +236,23 @@ export function LabsSection() {
 
   const ragCase = RAG_CASES[ragIdx];
   const sqlCase = NL2SQL_CASES[sqlIdx];
+  const sqlLines = useMemo(() => sqlCase.sql.split('\n'), [sqlCase.sql]);
+
+  // Stream SQL lines smoothly when switching query or tab
+  useEffect(() => {
+    if (activeTab !== 'nl2sql') return;
+    setVisibleLines(1);
+    const id = window.setInterval(() => {
+      setVisibleLines((prev) => {
+        if (prev >= sqlLines.length) {
+          window.clearInterval(id);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 45);
+    return () => window.clearInterval(id);
+  }, [activeTab, sqlIdx, sqlLines.length]);
 
   const handleRunEval = () => {
     setEvaluating(true);
@@ -239,18 +273,15 @@ export function LabsSection() {
   };
 
   return (
-    <section id="labs" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
-      <Reveal>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
-              Interactive AI Labs
-            </h2>
-            <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Client-side interactive simulations of my NLP, RAG evaluation, and NL2SQL workflows.
-            </p>
-          </div>
-
+    <section
+      id="labs"
+      className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]"
+    >
+      <SectionHeader
+        index="03"
+        title="Interactive AI Labs"
+        subtitle="Client-side interactive simulations of my NLP, RAG evaluation, and NL2SQL workflows."
+        right={
           <div className="relative w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
             {(
               [
@@ -285,8 +316,8 @@ export function LabsSection() {
               );
             })}
           </div>
-        </div>
-      </Reveal>
+        }
+      />
 
       <Reveal delay={0.06}>
         <SpotlightCard className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 overflow-hidden">
@@ -303,13 +334,14 @@ export function LabsSection() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs text-[var(--text)] flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    <span>SarvBoli · Code-Mixed Token Language Identifier (Preview)</span>
+                    <span>SarvBoli · Code-Mixed Token Language Identifier</span>
                   </span>
 
                   <div className="flex flex-wrap gap-1.5">
                     {CODEMIX_PRESETS.map((preset, i) => (
-                      <button
+                      <motion.button
                         key={preset.label}
+                        whileTap={{ scale: 0.95 }}
                         type="button"
                         onClick={() => {
                           setInputText(preset.text);
@@ -318,7 +350,7 @@ export function LabsSection() {
                         className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
                       >
                         {preset.label}
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
@@ -337,9 +369,14 @@ export function LabsSection() {
                     return (
                       <motion.span
                         key={`${item.token}-${idx}`}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.16, delay: Math.min(idx * 0.02, 0.25) }}
+                        layout
+                        initial={{ opacity: 0, scale: 0.88, y: 4 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{
+                          duration: 0.18,
+                          delay: Math.min(idx * 0.02, 0.22),
+                          ease: REVEAL_EASE,
+                        }}
                         className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 text-xs"
                       >
                         <span className="text-[var(--text)]">{item.token}</span>
@@ -353,20 +390,41 @@ export function LabsSection() {
                   })}
                 </div>
 
-                <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-faint)]">
-                  <span>tokens: {tokens.length}</span>
-                  <div className="flex flex-wrap gap-3">
-                    {(['hi', 'mr', 'te', 'en'] as LangCode[]).map((code) => (
-                      <span key={code}>
-                        {code.toUpperCase()}:{' '}
-                        <span className="text-[var(--text)]">
-                          {tokens.length
-                            ? Math.round((langCounts[code] / tokens.length) * 100)
-                            : 0}
-                          %
+                {/* Live animated distribution bar */}
+                <div className="pt-3 border-t border-[var(--border)] space-y-2.5">
+                  <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+                    {(['hi', 'mr', 'te', 'en'] as LangCode[]).map((code) => {
+                      const pct = tokens.length
+                        ? (langCounts[code] / tokens.length) * 100
+                        : 0;
+                      if (pct === 0) return null;
+                      return (
+                        <motion.div
+                          key={code}
+                          initial={false}
+                          animate={{ width: `${pct}%` }}
+                          transition={{ duration: 0.35, ease: REVEAL_EASE }}
+                          className={`h-full ${LANG_STYLE[code].barCls}`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-[var(--text-faint)]">
+                    <span>tokens: {tokens.length}</span>
+                    <div className="flex flex-wrap gap-3">
+                      {(['hi', 'mr', 'te', 'en'] as LangCode[]).map((code) => (
+                        <span key={code}>
+                          {code.toUpperCase()}:{' '}
+                          <span className="text-[var(--text)]">
+                            {tokens.length
+                              ? Math.round((langCounts[code] / tokens.length) * 100)
+                              : 0}
+                            %
+                          </span>
                         </span>
-                      </span>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -404,14 +462,15 @@ export function LabsSection() {
                         {c.label}
                       </button>
                     ))}
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.95 }}
                       type="button"
                       onClick={handleRunEval}
-                      className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--text)] px-2 py-0.5 font-mono text-[11px] text-[var(--bg)] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded border border-[var(--border-strong)] bg-[var(--text)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--bg)] cursor-pointer"
                     >
-                      <Play className="h-2.5 w-2.5" />
+                      <Play className={`h-2.5 w-2.5 ${evaluating ? 'animate-pulse' : ''}`} />
                       <span>{evaluating ? 'Scoring...' : 'Evaluate'}</span>
-                    </button>
+                    </motion.button>
                   </div>
                 </div>
 
@@ -435,9 +494,14 @@ export function LabsSection() {
                             <span key={i}>
                               {part}
                               {i < arr.length - 1 && (
-                                <mark className="rounded bg-rose-500/15 px-1 text-rose-700 dark:text-rose-300 underline decoration-rose-500/70">
+                                <motion.mark
+                                  initial={{ backgroundColor: 'rgba(244,63,94,0)' }}
+                                  animate={{ backgroundColor: 'rgba(244,63,94,0.16)' }}
+                                  transition={{ duration: 0.4, delay: 0.15 }}
+                                  className="rounded px-1 text-rose-700 dark:text-rose-300 underline decoration-rose-500/70"
+                                >
                                   {ragCase.flaggedSpan}
-                                </mark>
+                                </motion.mark>
                               )}
                             </span>
                           ))
@@ -450,7 +514,12 @@ export function LabsSection() {
                   key={evalNonce}
                   className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1"
                 >
-                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3">
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3"
+                  >
                     <div className="font-mono text-[10.5px] text-[var(--text-faint)]">
                       Verdict
                     </div>
@@ -466,11 +535,14 @@ export function LabsSection() {
                     <div className="mt-0.5 font-mono text-[10.5px] text-[var(--text-muted)]">
                       SVM risk: {ragCase.risk}%
                     </div>
-                  </div>
+                  </motion.div>
 
-                  {ragCase.metrics.map((m) => (
-                    <div
+                  {ragCase.metrics.map((m, idx) => (
+                    <motion.div
                       key={m.name}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: 0.05 * (idx + 1) }}
                       className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3"
                     >
                       <div className="flex items-center justify-between font-mono text-[10.5px] text-[var(--text-faint)]">
@@ -481,7 +553,7 @@ export function LabsSection() {
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${m.value}%` }}
-                          transition={{ duration: 0.55, ease: REVEAL_EASE }}
+                          transition={{ duration: 0.55, delay: 0.08 * idx, ease: REVEAL_EASE }}
                           className={`h-full ${
                             m.value >= 75
                               ? 'bg-[var(--accent-secondary)]'
@@ -489,7 +561,7 @@ export function LabsSection() {
                           }`}
                         />
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
               </motion.div>
@@ -548,7 +620,10 @@ export function LabsSection() {
 
                 <div className="relative">
                   <pre className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5 pr-12 font-mono text-xs leading-relaxed text-[var(--text)]">
-                    <code>{sqlCase.sql}</code>
+                    <code>
+                      {sqlLines.slice(0, visibleLines).join('\n')}
+                      {visibleLines < sqlLines.length ? ' ▌' : ''}
+                    </code>
                   </pre>
                   <button
                     type="button"
@@ -557,16 +632,47 @@ export function LabsSection() {
                     className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                   >
                     {copiedSql ? (
-                      <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                     ) : (
                       <Copy className="h-3.5 w-3.5" />
                     )}
                   </button>
                 </div>
 
+                {/* Simulated execution output table */}
+                <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)]">
+                  <table className="w-full text-left font-mono text-[11px]">
+                    <thead className="border-b border-[var(--border)] text-[var(--text-faint)]">
+                      <tr>
+                        {sqlCase.previewColumns.map((col) => (
+                          <th key={col} className="px-3 py-1.5 font-medium">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border)] text-[var(--text-muted)]">
+                      {sqlCase.previewRows.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          {row.map((cell, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className={`px-3 py-1.5 ${
+                                cIdx === 0 ? 'text-[var(--text)] font-medium' : ''
+                              }`}
+                            >
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
                 <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-faint)]">
                   <span>engine: LLaMA 3.3 70B + syntax check</span>
-                  <span className="text-[var(--accent)]">{sqlCase.latency}</span>
+                  <span className="text-[var(--accent-secondary)]">{sqlCase.latency}</span>
                 </div>
               </motion.div>
             )}

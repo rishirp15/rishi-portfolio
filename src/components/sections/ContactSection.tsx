@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PROFILE } from '../../data/portfolio';
 import { Reveal } from '../ui/Reveal';
+import { SectionHeader } from '../ui/SectionHeader';
 
 interface ContactSectionProps {
   onOpenResume: () => void;
@@ -34,14 +35,16 @@ export function ContactSection({
   };
 
   return (
-    <footer id="contact" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12">
+    <footer
+      id="contact"
+      className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12"
+    >
+      <SectionHeader index="06" title="Contact" />
+
       <Reveal>
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
           <div className="max-w-md">
-            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
-              Contact
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+            <p className="text-sm leading-relaxed text-[var(--text-muted)]">
               Open to AI/ML, Data Science, and Software Engineering internships
               or collaborations. Fastest way to reach me is by email.
             </p>
@@ -51,7 +54,7 @@ export function ContactSection({
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Email me</span>
@@ -62,11 +65,11 @@ export function ContactSection({
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -82,7 +85,7 @@ export function ContactSection({
                 whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Resume</span>
@@ -111,28 +114,28 @@ export function ContactSection({
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
+                className="group inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
               >
                 <span>GitHub</span>
-                <ArrowUpRight className="h-3 w-3" />
+                <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <a
                 href={PROFILE.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
+                className="group inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
               >
                 <span>LinkedIn</span>
-                <ArrowUpRight className="h-3 w-3" />
+                <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <a
                 href={PROFILE.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
+                className="group inline-flex items-center gap-1 hover:text-[var(--text)] transition-colors"
               >
                 <span>YouTube</span>
-                <ArrowUpRight className="h-3 w-3" />
+                <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>

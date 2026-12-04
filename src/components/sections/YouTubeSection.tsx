@@ -3,7 +3,28 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Youtube } from 'lucide-react';
 import { PROFILE, YOUTUBE_TRACKS } from '../../data/portfolio';
 import { REVEAL_EASE, Reveal } from '../ui/Reveal';
+import { SectionHeader } from '../ui/SectionHeader';
 import { SpotlightCard } from '../ui/SpotlightCard';
+
+function MiniEqualizer() {
+  return (
+    <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+      {[0, 1, 2].map((bar) => (
+        <motion.span
+          key={bar}
+          animate={{ height: ['35%', '100%', '45%', '85%', '35%'] }}
+          transition={{
+            duration: 1.1,
+            repeat: Infinity,
+            delay: bar * 0.18,
+            ease: 'easeInOut',
+          }}
+          className="w-[2px] rounded-full bg-[var(--accent)]"
+        />
+      ))}
+    </span>
+  );
+}
 
 export function YouTubeSection() {
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -21,32 +42,29 @@ export function YouTubeSection() {
   };
 
   return (
-    <section id="youtube" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
-      <Reveal>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-          <div>
-            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
-              YouTube · {PROFILE.youtubeHandle}
-            </h2>
-            <p className="mt-1 text-base font-semibold text-[var(--text)]">
-              {PROFILE.youtubeName} — ML, Data Science &amp; Python tutorials
-            </p>
-          </div>
-
+    <section
+      id="youtube"
+      className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]"
+    >
+      <SectionHeader
+        index="05"
+        title={`YouTube · ${PROFILE.youtubeHandle}`}
+        subtitle={`${PROFILE.youtubeName} — ML, Data Science & Python tutorials`}
+        right={
           <motion.a
             whileHover={{ y: -2 }}
             whileTap={{ scale: 0.97 }}
             href={PROFILE.youtube}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+            className="group inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
           >
             <Youtube className="h-3.5 w-3.5 text-red-500" />
             <span>Channel</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.a>
-        </div>
-      </Reveal>
+        }
+      />
 
       <Reveal delay={0.06}>
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -77,8 +95,9 @@ export function YouTubeSection() {
                     />
                   )}
                   <div className="flex items-center justify-between gap-2 pl-1">
-                    <span className="text-sm font-medium text-[var(--text)]">
-                      {item.title}
+                    <span className="text-sm font-medium text-[var(--text)] flex items-center gap-2">
+                      <span>{item.title}</span>
+                      {active && <MiniEqualizer />}
                     </span>
                     <span className="font-mono text-[11px] text-[var(--text-faint)]">
                       {item.id}
@@ -124,7 +143,7 @@ export function YouTubeSection() {
                       className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
                     >
                       {copiedCode ? (
-                        <Check className="h-3 w-3 text-[var(--accent)]" />
+                        <Check className="h-3 w-3 text-[var(--accent-secondary)]" />
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}

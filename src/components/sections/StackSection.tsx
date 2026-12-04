@@ -7,6 +7,7 @@ import {
   SKILLS_MATRIX,
 } from '../../data/portfolio';
 import { REVEAL_EASE, Reveal } from '../ui/Reveal';
+import { SectionHeader } from '../ui/SectionHeader';
 import { SpotlightCard } from '../ui/SpotlightCard';
 
 type CredTab = 'education' | 'certifications' | 'achievements';
@@ -43,12 +44,14 @@ export function StackSection() {
   }, [selectedSkill]);
 
   return (
-    <section id="stack" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
-      <Reveal>
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-          <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
-            Technical Stack
-          </h2>
+    <section
+      id="stack"
+      className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]"
+    >
+      <SectionHeader
+        index="04"
+        title="Technical Stack"
+        right={
           <span className="font-mono text-[11px] text-[var(--text-faint)]">
             {selectedSkill ? (
               <button
@@ -62,8 +65,8 @@ export function StackSection() {
               'click any skill to inspect usage'
             )}
           </span>
-        </div>
-      </Reveal>
+        }
+      />
 
       <Reveal delay={0.05}>
         <SpotlightCard className="rounded-xl border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
@@ -190,9 +193,12 @@ export function StackSection() {
                 transition={{ duration: 0.22, ease: REVEAL_EASE }}
                 className="divide-y divide-[var(--border)]"
               >
-                {CREDENTIALS.education.map((edu) => (
-                  <div
+                {CREDENTIALS.education.map((edu, idx) => (
+                  <motion.div
                     key={edu.degree}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.05 }}
                     className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                   >
                     <div>
@@ -203,10 +209,10 @@ export function StackSection() {
                         {edu.school} · {edu.period}
                       </div>
                     </div>
-                    <span className="self-start sm:self-center font-mono text-xs font-medium text-[var(--accent)]">
+                    <span className="self-start sm:self-center font-mono text-xs font-medium text-[var(--accent-secondary)]">
                       {edu.score}
                     </span>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
             )}
@@ -220,10 +226,13 @@ export function StackSection() {
                 transition={{ duration: 0.22, ease: REVEAL_EASE }}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-3"
               >
-                {CREDENTIALS.certifications.map((cert) => (
-                  <div
+                {CREDENTIALS.certifications.map((cert, idx) => (
+                  <motion.div
                     key={cert.name}
-                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5 transition-colors hover:border-[var(--border-strong)]"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, delay: idx * 0.04 }}
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5 transition-all hover:border-[var(--border-strong)] hover:-translate-y-0.5"
                   >
                     <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] text-[var(--text-faint)]">
                       <span>{cert.issuer}</span>
@@ -235,7 +244,7 @@ export function StackSection() {
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                       {cert.detail}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
             )}
@@ -250,12 +259,18 @@ export function StackSection() {
                 className="space-y-2 text-sm text-[var(--text-muted)]"
               >
                 {CREDENTIALS.achievements.map((ach, i) => (
-                  <li key={ach} className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs text-[var(--text-faint)]">
+                  <motion.li
+                    key={ach}
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2, delay: i * 0.04 }}
+                    className="flex items-baseline gap-3"
+                  >
+                    <span className="font-mono text-xs text-[var(--accent)]">
                       0{i + 1}
                     </span>
                     <span className="text-[var(--text)]">{ach}</span>
-                  </li>
+                  </motion.li>
                 ))}
               </motion.ul>
             )}

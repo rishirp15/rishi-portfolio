@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { IntroLoader } from './components/IntroLoader';
 import { Navbar } from './components/Navbar';
 import { CommandPalette } from './components/CommandPalette';
@@ -80,6 +81,7 @@ export function App() {
   }, []);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative min-h-screen bg-[var(--bg)] text-[var(--text)] overflow-x-clip">
       {/* Subtle engineering dot-grid backdrop */}
       <div
@@ -143,6 +145,7 @@ export function App() {
 
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </div>
+    </MotionConfig>
   );
 }
 

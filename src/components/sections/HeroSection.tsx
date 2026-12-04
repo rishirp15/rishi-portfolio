@@ -23,10 +23,29 @@ const ROLES = [
   'Creator @ Learn with Rishi',
 ];
 
+function getMumbaiTime() {
+  try {
+    return new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+}
+
 export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
   const [roleIdx, setRoleIdx] = useState(0);
+  const [istTime, setIstTime] = useState(getMumbaiTime);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setIstTime(getMumbaiTime()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Scroll-linked subtle parallax
   const { scrollYProgress } = useScroll({
@@ -95,7 +114,10 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
             className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs text-[var(--text-muted)] mb-4"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-secondary)] animate-pulse" />
-            <span>{PROFILE.location} · Open to AI/ML &amp; SWE internships</span>
+            <span>
+              {PROFILE.location}
+              {istTime ? ` · ${istTime} IST` : ''} · Open to AI/ML &amp; SWE internships
+            </span>
           </motion.div>
 
           {/* Mobile inline avatar + heading; desktop uses right-side portrait card */}
@@ -265,8 +287,14 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
             onMouseMove={handlePortraitMove}
             onMouseLeave={handlePortraitLeave}
             style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-            className="group card-elevated w-44 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 transition-colors hover:border-[var(--accent)]/60"
+            className="group relative card-elevated w-44 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-1.5 transition-colors hover:border-[var(--accent)]/60"
           >
+            {/* Subtle corner focus ticks on hover */}
+            <span className="pointer-events-none absolute -top-1 -left-1 h-2.5 w-2.5 border-t border-l border-[var(--accent)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 rounded-tl-sm" />
+            <span className="pointer-events-none absolute -top-1 -right-1 h-2.5 w-2.5 border-t border-r border-[var(--accent)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rounded-tr-sm" />
+            <span className="pointer-events-none absolute -bottom-1 -left-1 h-2.5 w-2.5 border-b border-l border-[var(--accent)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:-translate-x-0.5 group-hover:translate-y-0.5 rounded-bl-sm" />
+            <span className="pointer-events-none absolute -bottom-1 -right-1 h-2.5 w-2.5 border-b border-r border-[var(--accent)] opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:translate-y-0.5 rounded-br-sm" />
+
             <div className="relative h-48 w-full overflow-hidden rounded-xl bg-[var(--bg-subtle)]">
               <img
                 src="/rishi-portrait.jpg"
@@ -277,6 +305,8 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               {/* Soft studio vignette & edge blend for dark mode */}
               <div className="pointer-events-none absolute inset-0 hidden dark:block bg-[radial-gradient(circle_at_50%_38%,transparent_45%,rgba(9,10,13,0.62)_100%)]" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 hidden dark:block bg-gradient-to-t from-[#141720]/90 via-[#141720]/30 to-transparent" />
+              {/* Subtle glass sheen sweep on hover */}
+              <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
             </div>
 
             <div className="mt-1.5 flex items-center justify-between px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-faint)]">
