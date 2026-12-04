@@ -1,318 +1,310 @@
-import { useRef, useState } from 'react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight, Layers, X } from 'lucide-react';
-import { FadeIn } from '../ui/FadeIn';
-import { LiveProjectButton } from '../ui/LiveProjectButton';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, ChevronDown, GitBranch, Play } from 'lucide-react';
 import {
   PROJECTS,
   SECONDARY_WORK,
-  type ProjectItem,
-  type ProjectVisualPanel,
+  type ProjectDomain,
 } from '../../data/portfolio';
+import { REVEAL_EASE, Reveal, RevealItem, RevealStagger } from '../ui/Reveal';
+import { SpotlightCard } from '../ui/SpotlightCard';
 
-function VisualPanel({
-  panel,
-  className = '',
-  style,
-}: {
-  panel: ProjectVisualPanel;
-  className?: string;
-  style?: React.CSSProperties;
-}) {
+type Filter = 'All' | ProjectDomain;
+const FILTERS: Filter[] = ['All', 'AI / LLM', 'ML / Data'];
+
+function PipelineViewer({ steps }: { steps: string[] }) {
+  const [activeStep, setActiveStep] = useState(0);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setActiveStep((prev) => {
+        if (prev >= steps.length - 1) {
+          setPlaying(false);
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 650);
+    return () => window.clearInterval(id);
+  }, [playing, steps.length]);
+
+  const handleRun = () => {
+    setActiveStep(0);
+    setPlaying(true);
+  };
+
   return (
-    <div
-      className={`relative overflow-hidden rounded-[32px] sm:rounded-[44px] md:rounded-[52px] border border-[#D7E2EA]/20 p-5 sm:p-7 flex flex-col justify-between ${className}`}
-      style={{
-        background: `radial-gradient(circle at 85% 15%, ${panel.accentTo}44 0%, transparent 55%), linear-gradient(145deg, ${panel.accentFrom}, #0C0C0C)`,
-        ...style,
-      }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-widest text-[#BBCCD7]/80">
-          {panel.badge}
+    <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-3.5">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <span className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-faint)]">
+          System Flow (click step or run)
         </span>
-        {panel.stat ? (
-          <span className="rounded-full border border-[#D7E2EA]/25 bg-[#0C0C0C]/60 px-3 py-0.5 text-[11px] font-medium uppercase tracking-wider text-white">
-            {panel.stat}
-          </span>
-        ) : null}
+        <button
+          type="button"
+          onClick={handleRun}
+          className="inline-flex items-center gap-1 rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text)] hover:border-[var(--accent)] transition-colors cursor-pointer"
+        >
+          <Play className="h-2.5 w-2.5 text-[var(--accent)]" />
+          <span>{playing ? 'Running...' : 'Run flow'}</span>
+        </button>
       </div>
 
-      <div className="my-auto py-2">
-        <h4 className="hero-heading font-bold uppercase tracking-tight leading-tight text-xl sm:text-2xl md:text-3xl">
-          {panel.headline}
-        </h4>
-        <p className="mt-1.5 text-xs sm:text-sm font-light text-[#D7E2EA]/80 leading-relaxed">
-          {panel.detail}
-        </p>
-
-        {panel.codeLines ? (
-          <div className="mt-4 rounded-2xl border border-[#D7E2EA]/15 bg-[#0C0C0C]/85 p-3.5 sm:p-4 font-mono text-[11px] sm:text-xs text-[#BBCCD7] space-y-1 overflow-x-auto">
-            {panel.codeLines.map((line, i) => (
-              <div key={i} className="whitespace-nowrap">
-                {line}
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      {panel.pills ? (
-        <div className="flex flex-wrap gap-1.5 pt-2">
-          {panel.pills.map((pill) => (
-            <span
-              key={pill}
-              className="rounded-full border border-[#D7E2EA]/20 bg-[#0C0C0C]/65 px-3 py-1 text-[11px] uppercase tracking-wider text-[#D7E2EA]/90"
+      <ol className="space-y-1.5 font-mono text-xs">
+        {steps.map((step, sIdx) => {
+          const isCurrent = sIdx === activeStep;
+          const isDone = sIdx < activeStep;
+          return (
+            <motion.li
+              key={step}
+              onClick={() => {
+                setPlaying(false);
+                setActiveStep(sIdx);
+              }}
+              animate={{
+                x: isCurrent ? 4 : 0,
+              }}
+              transition={{ duration: 0.2 }}
+              className={`flex items-start gap-2.5 rounded-md px-2 py-1.5 transition-colors cursor-pointer ${
+                isCurrent
+                  ? 'bg-[var(--surface)] border border-[var(--accent)]/50 text-[var(--text)]'
+                  : isDone
+                    ? 'text-[var(--text-muted)]'
+                    : 'text-[var(--text-faint)] hover:text-[var(--text-muted)]'
+              }`}
             >
-              {pill}
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function StickyProjectCard({
-  project,
-  index,
-  totalCards,
-  onInspect,
-}: {
-  project: ProjectItem;
-  index: number;
-  totalCards: number;
-  onInspect: (project: ProjectItem) => void;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'start start'],
-  });
-
-  const targetScale = 1 - (totalCards - 1 - index) * 0.03;
-  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="min-h-[820px] md:min-h-0 md:h-[85vh] flex items-start justify-center mb-10 md:mb-0"
-    >
-      <motion.article
-        style={{
-          scale,
-          top: `calc(6rem + ${index * 28}px)`,
-        }}
-        className="sticky top-24 md:top-32 w-full max-w-6xl rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:p-6 md:p-8 shadow-[0_-18px_60px_rgba(0,0,0,0.8)]"
-      >
-        {/* Top Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 sm:pb-6">
-          <div className="flex items-center gap-4 sm:gap-6">
-            <span
-              className="font-black leading-none text-[#D7E2EA] select-none"
-              style={{ fontSize: 'clamp(2.5rem, 6vw, 76px)' }}
-            >
-              {project.number}
-            </span>
-            <div>
-              <div className="text-xs sm:text-sm font-normal uppercase tracking-widest text-[#BBCCD7]/70">
-                {project.category}
-              </div>
-              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-tight text-[#D7E2EA]">
-                {project.title}
-              </h3>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onInspect(project)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#D7E2EA]/35 bg-[#15151B] px-5 py-3 text-xs sm:text-sm font-medium uppercase tracking-widest text-[#D7E2EA] hover:border-[#D7E2EA] transition-colors cursor-pointer"
-            >
-              <Layers className="w-4 h-4" />
-              <span>Specs</span>
-            </button>
-            <LiveProjectButton href={project.liveUrl} label={project.buttonLabel} />
-          </div>
-        </div>
-
-        {/* Bottom 2-column Image/Visual Grid (40% / 60%) */}
-        <div className="grid grid-cols-1 md:grid-cols-10 gap-3 sm:gap-4">
-          <div className="md:col-span-4 flex flex-col gap-3 sm:gap-4">
-            <VisualPanel
-              panel={project.col1Top}
-              style={{ minHeight: 'clamp(130px, 16vw, 220px)' }}
-            />
-            <VisualPanel
-              panel={project.col1Bottom}
-              style={{ minHeight: 'clamp(150px, 20vw, 270px)' }}
-            />
-          </div>
-
-          <div className="md:col-span-6 flex">
-            <VisualPanel panel={project.col2Main} className="w-full h-full" />
-          </div>
-        </div>
-      </motion.article>
+              <span
+                className={`shrink-0 ${
+                  isCurrent || isDone ? 'text-[var(--accent)]' : 'text-[var(--text-faint)]'
+                }`}
+              >
+                0{sIdx + 1}
+              </span>
+              <span>{step}</span>
+            </motion.li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
 
 export function ProjectsSection() {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [filter, setFilter] = useState<Filter>('All');
+  const [expandedId, setExpandedId] = useState<string | null>('sarvboli');
+
+  const visibleProjects =
+    filter === 'All'
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.domain === filter);
+
+  const togglePipeline = (id: string) => {
+    setExpandedId((prev) => (prev === id ? null : id));
+  };
 
   return (
-    <section
-      id="projects"
-      className="relative z-10 bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 px-5 sm:px-8 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-20"
-    >
-      <FadeIn delay={0} y={40}>
-        <h2
-          className="hero-heading font-black uppercase text-center leading-none tracking-tight mb-14 sm:mb-20 md:mb-24"
-          style={{ fontSize: 'clamp(3rem, 12vw, 160px)' }}
-        >
-          Project
-        </h2>
-      </FadeIn>
+    <section id="projects" className="py-12 border-b border-[var(--border)]">
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
+            Selected Projects
+          </h2>
 
-      <div className="relative">
-        {PROJECTS.map((project, index) => (
-          <StickyProjectCard
-            key={project.number}
-            project={project}
-            index={index}
-            totalCards={PROJECTS.length}
-            onInspect={setSelectedProject}
-          />
-        ))}
+          <div className="relative flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+            {FILTERS.map((f) => {
+              const active = filter === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setFilter(f)}
+                  className={`relative z-10 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[var(--bg)] font-medium'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="project-filter-pill"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 -z-10 rounded-md bg-[var(--text)]"
+                    />
+                  )}
+                  {f}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="space-y-4">
+        <AnimatePresence mode="popLayout">
+          {visibleProjects.map((project, idx) => {
+            const isExpanded = expandedId === project.id;
+            return (
+              <motion.article
+                key={project.id}
+                layout
+                initial={{ opacity: 0, y: 20, scale: 0.985 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.08 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                transition={{
+                  duration: 0.42,
+                  delay: idx * 0.06,
+                  ease: REVEAL_EASE,
+                }}
+              >
+                <SpotlightCard className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6 transition-all hover:border-[var(--border-strong)] hover:-translate-y-0.5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2.5 font-mono text-[11px] text-[var(--text-faint)]">
+                        <span>{project.domain}</span>
+                        <span>·</span>
+                        <span>{project.date}</span>
+                      </div>
+                      <h3 className="mt-1 text-lg font-semibold text-[var(--text)]">
+                        {project.title}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <motion.button
+                        whileTap={{ scale: 0.96 }}
+                        type="button"
+                        onClick={() => togglePipeline(project.id)}
+                        aria-expanded={isExpanded}
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                          isExpanded
+                            ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)] text-[var(--text)]'
+                            : 'border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)]'
+                        }`}
+                      >
+                        <GitBranch className="h-3 w-3" />
+                        <span>Pipeline</span>
+                        <ChevronDown
+                          className={`h-3 w-3 transition-transform duration-200 ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </motion.button>
+
+                      <motion.a
+                        whileHover={{ y: -1 }}
+                        whileTap={{ scale: 0.96 }}
+                        href={project.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 py-1 font-mono text-xs text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+                      >
+                        <span>{project.linkLabel}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                      </motion.a>
+                    </div>
+                  </div>
+
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {project.summary}
+                  </p>
+
+                  <ul className="mt-3.5 space-y-1.5 text-[13.5px] leading-relaxed text-[var(--text-muted)] list-disc pl-4">
+                    {project.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: REVEAL_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <PipelineViewer steps={project.pipeline} />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 font-mono text-[11px] text-[var(--accent)]">
+                      {project.metrics.map((m) => (
+                        <span key={m}>{m}</span>
+                      ))}
+                    </div>
+                  </div>
+                </SpotlightCard>
+              </motion.article>
+            );
+          })}
+        </AnimatePresence>
       </div>
 
-      {/* Research, Publications & Engineering */}
-      <div className="max-w-6xl mx-auto mt-12 sm:mt-20">
-        <FadeIn delay={0.1} y={20}>
-          <div className="text-xs font-medium uppercase tracking-widest text-[#BBCCD7]/60 mb-5">
-            Research, Publications & Systems
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SECONDARY_WORK.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-[30px] border border-[#D7E2EA]/20 bg-[#121216] p-6 flex flex-col justify-between hover:border-[#D7E2EA]/45 transition-colors"
-              >
-                <div>
-                  <span className="text-[11px] font-medium uppercase tracking-widest text-[#BBCCD7]/70">
+      {/* Research, Writing & Other Engineering */}
+      <Reveal delay={0.08} className="mt-10">
+        <h3 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)] mb-4">
+          Research, Writing &amp; Other Builds
+        </h3>
+
+        <RevealStagger className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+          {SECONDARY_WORK.map((item) => (
+            <RevealItem key={item.title}>
+              <div className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 transition-colors hover:bg-[var(--bg-subtle)]/60">
+                <div className="max-w-2xl">
+                  <div className="font-mono text-[11px] text-[var(--text-faint)]">
                     {item.tag}
-                  </span>
-                  <h3 className="mt-2 text-lg font-semibold uppercase tracking-tight text-[#D7E2EA]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm font-light text-[#D7E2EA]/75 leading-relaxed">
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-semibold text-[var(--text)]">
+                      {item.title}
+                    </h4>
+                    {item.url ? (
+                      <a
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 font-mono text-[11px] text-[var(--accent)] hover:underline"
+                      >
+                        <span>repo</span>
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-[var(--text-muted)]">
                     {item.detail}
                   </p>
                 </div>
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {item.metrics.map((m) => (
-                      <span
-                        key={m}
-                        className="rounded-full border border-[#D7E2EA]/15 bg-[#0C0C0C]/70 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[#BBCCD7]"
-                      >
-                        {m}
-                      </span>
-                    ))}
-                  </div>
-                  {item.url ? (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-widest text-[#D7E2EA] hover:underline"
+
+                <div className="flex flex-wrap sm:justify-end gap-1.5 shrink-0 sm:max-w-[220px]">
+                  {item.metrics.map((m) => (
+                    <span
+                      key={m}
+                      className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)]"
                     >
-                      <span>Repo</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            ))}
-          </div>
-        </FadeIn>
-      </div>
-
-      {/* Project Specs Modal */}
-      <AnimatePresence>
-        {selectedProject ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelectedProject(null)}
-            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.2 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl rounded-[36px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-6 sm:p-9 text-[#D7E2EA] shadow-2xl"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-[#BBCCD7]/70">
-                    {selectedProject.category}
-                  </div>
-                  <h3 className="mt-1 hero-heading text-3xl sm:text-4xl font-black uppercase tracking-tight">
-                    {selectedProject.title}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  aria-label="Close modal"
-                  className="w-10 h-10 rounded-full border border-[#D7E2EA]/25 flex items-center justify-center hover:bg-[#D7E2EA] hover:text-[#0C0C0C] transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <p className="mt-4 text-sm sm:text-base font-light text-[#D7E2EA]/85 leading-relaxed">
-                {selectedProject.summary}
-              </p>
-
-              <div className="mt-6 space-y-2.5">
-                <div className="text-xs font-semibold uppercase tracking-widest text-[#BBCCD7]/65">
-                  Key Engineering Highlights
-                </div>
-                <ul className="space-y-2 text-sm font-light text-[#D7E2EA]/85 list-disc pl-5">
-                  {selectedProject.highlights.map((h) => (
-                    <li key={h}>{h}</li>
+                      {m}
+                    </span>
                   ))}
-                </ul>
+                </div>
               </div>
-
-              <div className="mt-6 flex flex-wrap gap-2">
-                {selectedProject.techStack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-full border border-[#D7E2EA]/25 bg-[#15151B] px-3.5 py-1 text-xs uppercase tracking-wider text-[#D7E2EA]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              <div className="mt-8 flex justify-end">
-                <LiveProjectButton
-                  href={selectedProject.liveUrl}
-                  label={selectedProject.buttonLabel}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            </RevealItem>
+          ))}
+        </RevealStagger>
+      </Reveal>
     </section>
   );
 }

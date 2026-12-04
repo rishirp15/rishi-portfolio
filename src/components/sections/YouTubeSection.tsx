@@ -1,150 +1,152 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Play, Youtube } from 'lucide-react';
-import { FadeIn } from '../ui/FadeIn';
-import { ContactButton } from '../ui/ContactButton';
-import { LiveProjectButton } from '../ui/LiveProjectButton';
+import { ArrowUpRight, Check, Copy, Youtube } from 'lucide-react';
 import { PROFILE, YOUTUBE_TRACKS } from '../../data/portfolio';
+import { REVEAL_EASE, Reveal } from '../ui/Reveal';
+import { SpotlightCard } from '../ui/SpotlightCard';
 
 export function YouTubeSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeTrack = YOUTUBE_TRACKS[activeIndex];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const track = YOUTUBE_TRACKS[selectedIdx];
+
+  const handleCopySnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(track.snippet);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 1600);
+    } catch {
+      // ignore clipboard error
+    }
+  };
 
   return (
-    <section
-      id="youtube"
-      className="bg-[#0C0C0C] px-5 sm:px-8 md:px-10 py-20 sm:py-24 md:py-32"
-    >
-      <div className="max-w-6xl mx-auto">
-        <FadeIn delay={0} y={40}>
-          <h2
-            className="hero-heading font-black uppercase text-center leading-none tracking-tight mb-12 sm:mb-16 md:mb-20"
-            style={{ fontSize: 'clamp(3rem, 11vw, 150px)' }}
+    <section id="youtube" className="py-12 border-b border-[var(--border)]">
+      <Reveal>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
+              YouTube · {PROFILE.youtubeHandle}
+            </h2>
+            <p className="mt-1 text-base font-semibold text-[var(--text)]">
+              {PROFILE.youtubeName} — ML, Data Science &amp; Python tutorials
+            </p>
+          </div>
+
+          <motion.a
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            href={PROFILE.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
           >
-            YouTube
-          </h2>
-        </FadeIn>
+            <Youtube className="h-3.5 w-3.5 text-red-500" />
+            <span>Channel</span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+          </motion.a>
+        </div>
+      </Reveal>
 
-        <FadeIn delay={0.1} y={30}>
-          <div className="relative overflow-hidden rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border-2 border-[#D7E2EA] bg-[#0C0C0C] p-6 sm:p-10 md:p-14">
-            <div
-              className="pointer-events-none absolute -top-32 -right-32 w-96 h-96 rounded-full opacity-25 blur-3xl"
-              style={{
-                background:
-                  'radial-gradient(circle, #B600A8 0%, #7621B0 45%, transparent 75%)',
-              }}
-            />
-
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-              {/* Interactive Studio Preview */}
-              <div className="lg:col-span-5 flex flex-col justify-between">
-                <div>
-                  <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D7E2EA]/30 bg-[#141418] px-4 py-2 text-xs font-medium uppercase tracking-widest text-[#D7E2EA]">
-                    <Youtube className="w-4 h-4 text-[#FF4D6D]" />
-                    <span>{PROFILE.youtubeHandle}</span>
+      <Reveal delay={0.06}>
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-5 space-y-2">
+            {YOUTUBE_TRACKS.map((item, idx) => {
+              const active = idx === selectedIdx;
+              return (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  whileHover={{ x: 2 }}
+                  whileTap={{ scale: 0.99 }}
+                  onClick={() => {
+                    setSelectedIdx(idx);
+                    setCopiedCode(false);
+                  }}
+                  className={`relative w-full text-left rounded-lg border px-3.5 py-2.5 transition-colors cursor-pointer overflow-hidden ${
+                    active
+                      ? 'border-[var(--border-strong)] bg-[var(--surface)]'
+                      : 'border-[var(--border)] bg-transparent hover:bg-[var(--bg-subtle)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="yt-active-bar"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-full bg-[var(--accent)]"
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-2 pl-1">
+                    <span className="text-sm font-medium text-[var(--text)]">
+                      {item.title}
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--text-faint)]">
+                      {item.id}
+                    </span>
                   </div>
+                  <div className="mt-0.5 pl-1 text-xs text-[var(--text-muted)]">
+                    {item.subtitle}
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
 
-                  <h3 className="mt-6 hero-heading font-black uppercase tracking-tight leading-none text-4xl sm:text-5xl md:text-6xl">
-                    {PROFILE.youtubeName}
+          <SpotlightCard className="md:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col justify-between">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={track.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: REVEAL_EASE }}
+                className="flex flex-col justify-between h-full"
+              >
+                <div>
+                  <div className="font-mono text-[11px] text-[var(--text-faint)]">
+                    Track {track.id} · {track.subtitle}
+                  </div>
+                  <h3 className="mt-1 text-base font-semibold text-[var(--text)]">
+                    {track.title}
                   </h3>
-
-                  <p className="mt-4 text-sm sm:text-base font-light text-[#D7E2EA]/80 leading-relaxed">
-                    Technical Content Creator making Artificial Intelligence,
-                    Data Science, Machine Learning, and Programming approachable
-                    through practical builds.
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {track.detail}
                   </p>
 
-                  {/* Dynamic Spotlight Box for Selected Track */}
-                  <div className="mt-6 rounded-[28px] border border-[#D7E2EA]/20 bg-[#121216] p-5">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={activeTrack.num}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        <div className="flex items-center justify-between text-[11px] uppercase tracking-widest text-[#BBCCD7]/70">
-                          <span>Track {activeTrack.num} Spotlight</span>
-                          <span>{activeTrack.subtitle}</span>
-                        </div>
-                        <div className="mt-2 rounded-xl border border-[#D7E2EA]/10 bg-[#0C0C0C] px-3.5 py-2.5 font-mono text-xs text-[#BBCCD7] overflow-x-auto whitespace-nowrap">
-                          {activeTrack.codeSnippet}
-                        </div>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {activeTrack.topics.map((topic) => (
-                            <span
-                              key={topic}
-                              className="rounded-full border border-[#D7E2EA]/20 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-[#D7E2EA]/85"
-                            >
-                              {topic}
-                            </span>
-                          ))}
-                        </div>
-                      </motion.div>
-                    </AnimatePresence>
+                  <div className="mt-4 relative group">
+                    <pre className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2.5 pr-10 font-mono text-xs text-[var(--text)]">
+                      <code>{track.snippet}</code>
+                    </pre>
+                    <button
+                      type="button"
+                      onClick={handleCopySnippet}
+                      aria-label="Copy code snippet"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center rounded border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
+                    >
+                      {copiedCode ? (
+                        <Check className="h-3 w-3 text-[var(--accent)]" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <ContactButton
-                    href={PROFILE.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    label="Visit Channel"
-                  />
-                  <LiveProjectButton href={PROFILE.youtube} label="Subscribe" />
-                </div>
-              </div>
-
-              {/* Selectable Content Pillars */}
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {YOUTUBE_TRACKS.map((track, idx) => {
-                  const isSelected = idx === activeIndex;
-                  return (
-                    <button
-                      key={track.num}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      className={`group text-left h-full rounded-[28px] border p-6 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-[#D7E2EA] bg-[#181820]'
-                          : 'border-[#D7E2EA]/20 bg-[#121216] hover:border-[#D7E2EA]/55 hover:bg-[#16161C]'
-                      }`}
+                <div className="mt-4 flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border)]">
+                  {track.topics.map((topic) => (
+                    <span
+                      key={topic}
+                      className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
                     >
-                      <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-black text-2xl text-[#BBCCD7]/80">
-                            {track.num}
-                          </span>
-                          <span
-                            className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors ${
-                              isSelected
-                                ? 'border-[#D7E2EA] bg-[#D7E2EA] text-[#0C0C0C]'
-                                : 'border-[#D7E2EA]/25 text-[#D7E2EA] group-hover:bg-[#D7E2EA] group-hover:text-[#0C0C0C]'
-                            }`}
-                          >
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                          </span>
-                        </div>
-                        <h4 className="mt-4 text-lg font-semibold uppercase tracking-tight text-[#D7E2EA]">
-                          {track.title}
-                        </h4>
-                        <p className="mt-2 text-sm font-light text-[#D7E2EA]/75 leading-relaxed">
-                          {track.detail}
-                        </p>
-                      </div>
-                      <div className="mt-4 text-[11px] uppercase tracking-widest text-[#BBCCD7]/60">
-                        {isSelected ? 'Selected Track' : 'Click to preview'}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </FadeIn>
-      </div>
+                      {topic}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </SpotlightCard>
+        </div>
+      </Reveal>
     </section>
   );
 }
