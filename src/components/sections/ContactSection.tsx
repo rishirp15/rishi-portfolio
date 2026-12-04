@@ -16,11 +16,13 @@ import { SectionHeader } from '../ui/SectionHeader';
 interface ContactSectionProps {
   onOpenResume: () => void;
   onReplayIntro: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export function ContactSection({
   onOpenResume,
   onReplayIntro,
+  onNotify,
 }: ContactSectionProps) {
   const [copied, setCopied] = useState(false);
 
@@ -28,6 +30,7 @@ export function ContactSection({
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
+      onNotify?.('Email copied to clipboard');
       setTimeout(() => setCopied(false), 2000);
     } catch {
       window.location.href = `mailto:${PROFILE.email}`;

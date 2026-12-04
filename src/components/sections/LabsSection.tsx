@@ -8,12 +8,17 @@ import {
   Play,
   ShieldAlert,
   Sparkles,
+  Sprout,
 } from 'lucide-react';
 import { REVEAL_EASE, Reveal } from '../ui/Reveal';
 import { SectionHeader } from '../ui/SectionHeader';
 import { SpotlightCard } from '../ui/SpotlightCard';
 
-type LabTab = 'muril' | 'rag' | 'nl2sql';
+type LabTab = 'muril' | 'rag' | 'nl2sql' | 'mahacrop';
+
+interface LabsSectionProps {
+  onNotify?: (msg: string) => void;
+}
 
 /* ---------- Lab 1: SarvBoli Code-Mix Tagger ---------- */
 type LangCode = 'hi' | 'mr' | 'te' | 'en';
@@ -201,7 +206,24 @@ ORDER BY lifetime_spend DESC;`,
   },
 ];
 
-export function LabsSection() {
+/* ---------- Lab 4: MahaCrop Soft Voting Simulator ---------- */
+const DISTRICTS = [
+  { name: 'Nashik', biasCrop: 'Grapes', trend: '+11.4%' },
+  { name: 'Pune', biasCrop: 'Sugarcane', trend: '+6.8%' },
+  { name: 'Nagpur', biasCrop: 'Cotton', trend: '+8.2%' },
+  { name: 'Solapur', biasCrop: 'Pomegranate', trend: '+13.1%' },
+  { name: 'Kolhapur', biasCrop: 'Rice', trend: '+5.4%' },
+] as const;
+
+const CROP_PROFILES = [
+  { crop: 'Grapes', n: 85, p: 42, k: 45, ph: 6.5 },
+  { crop: 'Pomegranate', n: 70, p: 38, k: 42, ph: 6.8 },
+  { crop: 'Sugarcane', n: 110, p: 50, k: 60, ph: 6.7 },
+  { crop: 'Cotton', n: 95, p: 45, k: 35, ph: 7.1 },
+  { crop: 'Rice', n: 80, p: 40, k: 40, ph: 5.9 },
+];
+
+export function LabsSection({ onNotify }: LabsSectionProps) {
   const [activeTab, setActiveTab] = useState<LabTab>('muril');
 
   // Lab 1 state
@@ -217,6 +239,13 @@ export function LabsSection() {
   const [sqlIdx, setSqlIdx] = useState(0);
   const [copiedSql, setCopiedSql] = useState(false);
   const [visibleLines, setVisibleLines] = useState(99);
+
+  // Lab 4 state
+  const [soilN, setSoilN] = useState(85);
+  const [soilP, setSoilP] = useState(42);
+  const [soilK, setSoilK] = useState(44);
+  const [soilPh, setSoilPh] = useState(6.5);
+  const [districtIdx, setDistrictIdx] = useState(0);
 
   const tokens = useMemo(() => {
     return inputText
@@ -237,6 +266,29 @@ export function LabsSection() {
   const ragCase = RAG_CASES[ragIdx];
   const sqlCase = NL2SQL_CASES[sqlIdx];
   const sqlLines = useMemo(() => sqlCase.sql.split('\n'), [sqlCase.sql]);
+  const activeDistrict = DISTRICTS[districtIdx];
+
+  const cropPredictions = useMemo(() => {
+    const rawScores = CROP_PROFILES.map((prof) => {
+      const dist =
+        Math.abs(soilN - prof.n) / 40 +
+        Math.abs(soilP - prof.p) / 25 +
+        Math.abs(soilK - prof.k) / 25 +
+        Math.abs(soilPh - prof.ph) * 1.4;
+      const districtBoost = prof.crop === activeDistrict.biasCrop ? 0.35 : 0;
+      const score = Math.exp(-dist * 0.85 + districtBoost);
+      return { crop: prof.crop, score };
+    });
+    const sum = rawScores.reduce((a, b) => a + b.score, 0) || 1;
+    return rawScores
+      .map((r) => ({
+        crop: r.crop,
+        pct: Math.round((r.score / sum) * 100),
+      }))
+      .sort((a, b) => b.pct - a.pct);
+  }, [activeDistrict.biasCrop, soilK, soilN, soilP, soilPh]);
+
+  const topCrop = cropPredictions[0];
 
   // Stream SQL lines smoothly when switching query or tab
   useEffect(() => {
@@ -266,6 +318,7 @@ export function LabsSection() {
     try {
       await navigator.clipboard.writeText(sqlCase.sql);
       setCopiedSql(true);
+      onNotify?.('SQL copied to clipboard');
       setTimeout(() => setCopiedSql(false), 1600);
     } catch {
       // ignore clipboard errors
@@ -280,14 +333,15 @@ export function LabsSection() {
       <SectionHeader
         index="03"
         title="Interactive AI Labs"
-        subtitle="Client-side interactive simulations of my NLP, RAG evaluation, and NL2SQL workflows."
+        subtitle="Client-side interactive simulations of my NLP, RAG evaluation, NL2SQL, and ensemble ML workflows."
         right={
-          <div className="relative w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+          <div className="relative w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
             {(
               [
                 { id: 'muril', label: 'MuRIL Tagger', icon: Languages },
                 { id: 'rag', label: 'RAG Eval', icon: ShieldAlert },
                 { id: 'nl2sql', label: 'NL2SQL', icon: Database },
+                { id: 'mahacrop', label: 'MahaCrop ML', icon: Sprout },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -673,6 +727,166 @@ export function LabsSection() {
                 <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-faint)]">
                   <span>engine: LLaMA 3.3 70B + syntax check</span>
                   <span className="text-[var(--accent-secondary)]">{sqlCase.latency}</span>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === 'mahacrop' && (
+              <motion.div
+                key="mahacrop"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22, ease: REVEAL_EASE }}
+                className="space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[var(--text)] flex items-center gap-1.5">
+                    <Sprout className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                    <span>MahaCrop · Soft Voting Ensemble (RF + XGBoost + AdaBoost)</span>
+                  </span>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {DISTRICTS.map((d, idx) => (
+                      <button
+                        key={d.name}
+                        type="button"
+                        onClick={() => setDistrictIdx(idx)}
+                        className={`rounded border px-2 py-0.5 font-mono text-[11px] transition-colors cursor-pointer ${
+                          districtIdx === idx
+                            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                            : 'border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                        }`}
+                      >
+                        {d.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Soil sliders */}
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-3">
+                    <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-faint)]">
+                      Soil &amp; pH Inputs
+                    </div>
+
+                    {[
+                      {
+                        label: 'Nitrogen (N)',
+                        value: soilN,
+                        min: 20,
+                        max: 140,
+                        step: 1,
+                        unit: 'kg/ha',
+                        set: setSoilN,
+                      },
+                      {
+                        label: 'Phosphorus (P)',
+                        value: soilP,
+                        min: 10,
+                        max: 80,
+                        step: 1,
+                        unit: 'kg/ha',
+                        set: setSoilP,
+                      },
+                      {
+                        label: 'Potassium (K)',
+                        value: soilK,
+                        min: 15,
+                        max: 90,
+                        step: 1,
+                        unit: 'kg/ha',
+                        set: setSoilK,
+                      },
+                      {
+                        label: 'Soil pH',
+                        value: soilPh,
+                        min: 4.5,
+                        max: 8.5,
+                        step: 0.1,
+                        unit: '',
+                        set: setSoilPh,
+                      },
+                    ].map((s) => (
+                      <div key={s.label} className="space-y-1">
+                        <div className="flex justify-between font-mono text-[11px]">
+                          <span className="text-[var(--text-muted)]">{s.label}</span>
+                          <span className="text-[var(--text)] tabular-nums">
+                            {s.value} {s.unit}
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={s.min}
+                          max={s.max}
+                          step={s.step}
+                          value={s.value}
+                          onChange={(e) => s.set(Number(e.target.value))}
+                          className="w-full accent-[var(--accent)] cursor-pointer"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Live Ensemble Predictions */}
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] p-4 flex flex-col justify-between space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-wider text-[var(--text-faint)]">
+                        <span>Ensemble Top Recommendation</span>
+                        <span className="text-[var(--accent-secondary)]">
+                          30d price: {activeDistrict.trend}
+                        </span>
+                      </div>
+
+                      <div className="mt-1.5 flex items-baseline justify-between">
+                        <span className="text-lg font-semibold text-[var(--text)]">
+                          {topCrop.crop}
+                        </span>
+                        <span className="font-mono text-xs text-[var(--accent)]">
+                          {activeDistrict.name} suitability
+                        </span>
+                      </div>
+
+                      <div className="mt-3 space-y-2">
+                        {cropPredictions.slice(0, 4).map((item, idx) => (
+                          <div key={item.crop} className="space-y-1">
+                            <div className="flex justify-between font-mono text-[11px]">
+                              <span
+                                className={
+                                  idx === 0
+                                    ? 'text-[var(--text)] font-medium'
+                                    : 'text-[var(--text-muted)]'
+                                }
+                              >
+                                {item.crop}
+                              </span>
+                              <span className="tabular-nums text-[var(--text-muted)]">
+                                {item.pct}%
+                              </span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
+                              <motion.div
+                                initial={false}
+                                animate={{ width: `${item.pct}%` }}
+                                transition={{ duration: 0.35, ease: REVEAL_EASE }}
+                                className={`h-full ${
+                                  idx === 0
+                                    ? 'bg-[var(--accent-secondary)]'
+                                    : 'bg-[var(--accent)]/60'
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-[var(--border)] flex flex-wrap justify-between gap-2 font-mono text-[10.5px] text-[var(--text-faint)]">
+                      <span>models: RF + XGB + AdaBoost</span>
+                      <span>benchmark: 99.32% across 22 crops</span>
+                    </div>
+                  </div>
                 </div>
               </motion.div>
             )}

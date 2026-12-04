@@ -7,13 +7,16 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { Check, Copy, FileText, Github, Linkedin, Mail, Youtube } from 'lucide-react';
+import { Check, Copy, FileText, Github, Linkedin, Mail, Terminal, Youtube } from 'lucide-react';
 import { PROFILE } from '../../data/portfolio';
+import { MagneticPull } from '../ui/MagneticPull';
 import { REVEAL_EASE } from '../ui/Reveal';
 
 interface HeroSectionProps {
   ready: boolean;
   onOpenResume: () => void;
+  onOpenTerminal: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 const ROLES = [
@@ -36,7 +39,12 @@ function getMumbaiTime() {
   }
 }
 
-export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
+export function HeroSection({
+  ready,
+  onOpenResume,
+  onOpenTerminal,
+  onNotify,
+}: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
   const [roleIdx, setRoleIdx] = useState(0);
@@ -80,6 +88,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
+      onNotify?.('Email copied to clipboard');
       setTimeout(() => setCopied(false), 1800);
     } catch {
       window.location.href = `mailto:${PROFILE.email}`;
@@ -144,9 +153,22 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
                 initial={{ opacity: 0, y: 18 }}
                 animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
                 transition={{ duration: 0.45, delay: 0.12, ease: REVEAL_EASE }}
-                className="text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--text)]"
+                className="text-2xl sm:text-4xl font-semibold tracking-tight text-[var(--text)] flex flex-wrap gap-x-2"
               >
-                {PROFILE.fullName}
+                {PROFILE.fullName.split(' ').map((word, wIdx) => (
+                  <motion.span
+                    key={word}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.12 + wIdx * 0.08,
+                      ease: REVEAL_EASE,
+                    }}
+                  >
+                    {word}
+                  </motion.span>
+                ))}
               </motion.h1>
 
               <motion.div
@@ -196,15 +218,17 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
             transition={{ duration: 0.48, delay: 0.3, ease: REVEAL_EASE }}
             className="mt-6 flex flex-wrap md:flex-nowrap items-center gap-2"
           >
-            <motion.a
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              <span>Email</span>
-            </motion.a>
+            <MagneticPull strength={0.14}>
+              <motion.a
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                href={`mailto:${PROFILE.email}`}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>Email</span>
+              </motion.a>
+            </MagneticPull>
 
             <motion.button
               whileHover={{ y: -2 }}
@@ -226,16 +250,18 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               )}
             </motion.button>
 
-            <motion.button
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
-              type="button"
-              onClick={onOpenResume}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
-            >
-              <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>Resume</span>
-            </motion.button>
+            <MagneticPull strength={0.14}>
+              <motion.button
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              >
+                <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                <span>Resume</span>
+              </motion.button>
+            </MagneticPull>
 
             <motion.a
               whileHover={{ y: -2 }}
@@ -272,6 +298,24 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               <Youtube className="h-3.5 w-3.5" />
               <span>YouTube</span>
             </motion.a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={ready ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.4, delay: 0.4 }}
+            className="mt-4 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--text-faint)]"
+          >
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              className="inline-flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              <Terminal className="h-3 w-3 text-[var(--accent)]" />
+              <span>open shell (try &quot;cat sarvboli&quot;)</span>
+            </button>
+            <span className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">press ? for shortcuts</span>
           </motion.div>
         </motion.div>
 

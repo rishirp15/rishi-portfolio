@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { Command, Moon, Sun, Terminal } from 'lucide-react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import { Command, HelpCircle, Moon, Sun, Terminal } from 'lucide-react';
 
 const NAV_ITEMS = [
   { id: 'experience', label: 'Experience', href: '#experience' },
@@ -16,6 +16,7 @@ interface NavbarProps {
   onToggleTheme: () => void;
   onOpenCommand: () => void;
   onToggleTerminal: () => void;
+  onOpenShortcuts: () => void;
 }
 
 export function Navbar({
@@ -23,6 +24,7 @@ export function Navbar({
   onToggleTheme,
   onOpenCommand,
   onToggleTerminal,
+  onOpenShortcuts,
 }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('');
   const { scrollYProgress } = useScroll();
@@ -34,13 +36,11 @@ export function Navbar({
 
   useEffect(() => {
     const updateActive = () => {
-      // Keep intro clean at the top of the page
       if (window.scrollY < 160) {
         setActiveId('');
         return;
       }
 
-      // If near the very bottom of the page, highlight contact
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 40;
@@ -79,14 +79,20 @@ export function Navbar({
         >
           <span className="truncate">~/rishi-phadale</span>
           {activeId && (
-            <span className="hidden md:inline shrink-0 text-[11px] text-[var(--accent)]">
+            <motion.span
+              key={activeId}
+              initial={{ opacity: 0, x: -4 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.18 }}
+              className="hidden md:inline shrink-0 text-[11px] text-[var(--accent)]"
+            >
               /{activeId}
-            </span>
+            </motion.span>
           )}
         </a>
 
-        <div className="flex items-center gap-2 sm:gap-3.5">
-          <nav aria-label="Primary" className="hidden sm:flex items-center gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <nav aria-label="Primary" className="hidden sm:flex items-center gap-4 mr-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeId === item.id;
               return (
@@ -112,17 +118,19 @@ export function Navbar({
             })}
           </nav>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.94 }}
             type="button"
             onClick={onToggleTerminal}
             aria-label="Toggle interactive terminal"
-            title="Toggle terminal (Ctrl+`)"
+            title="Interactive terminal (Ctrl+`)"
             className="inline-flex h-8 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
           >
             <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.94 }}
             type="button"
             onClick={onOpenCommand}
             aria-label="Open quick command palette"
@@ -131,16 +139,51 @@ export function Navbar({
           >
             <Command className="h-3 w-3" />
             <span className="hidden sm:inline">K</span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileTap={{ scale: 0.94 }}
+            type="button"
+            onClick={onOpenShortcuts}
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+          >
+            <HelpCircle className="h-3.5 w-3.5" />
+          </motion.button>
+
+          <motion.button
+            whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onToggleTheme}
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+            title="Toggle theme (T)"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer overflow-hidden"
           >
-            {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              {dark ? (
+                <motion.span
+                  key="sun"
+                  initial={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <Sun className="h-3.5 w-3.5" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="moon"
+                  initial={{ rotate: 60, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: -60, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  <Moon className="h-3.5 w-3.5" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </motion.button>
         </div>
       </div>
 
@@ -171,7 +214,7 @@ export function Navbar({
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="h-[1.5px] w-full origin-left bg-[var(--accent)]/85"
+        className="h-[1.5px] w-full origin-left bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)]"
       />
     </header>
   );
