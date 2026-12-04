@@ -27,6 +27,7 @@ export function Navbar({
   onOpenShortcuts,
 }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('');
+  const [showMiniAvatar, setShowMiniAvatar] = useState(false);
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 240,
@@ -36,6 +37,8 @@ export function Navbar({
 
   useEffect(() => {
     const updateActive = () => {
+      setShowMiniAvatar(window.scrollY > 200);
+
       if (window.scrollY < 160) {
         setActiveId('');
         return;
@@ -75,8 +78,27 @@ export function Navbar({
       <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 sm:px-8 py-3">
         <a
           href="#"
-          className="min-w-0 font-mono text-xs sm:text-sm font-medium tracking-tight text-[var(--text)] hover:opacity-75 transition-opacity flex items-center gap-1.5"
+          className="min-w-0 font-mono text-xs sm:text-sm font-medium tracking-tight text-[var(--text)] hover:opacity-75 transition-opacity flex items-center gap-2"
         >
+          <AnimatePresence>
+            {showMiniAvatar && (
+              <motion.span
+                initial={{ opacity: 0, scale: 0.6, width: 0 }}
+                animate={{ opacity: 1, scale: 1, width: 22 }}
+                exit={{ opacity: 0, scale: 0.6, width: 0 }}
+                transition={{ duration: 0.2 }}
+                className="shrink-0 h-[22px] rounded-full overflow-hidden ring-1 ring-[var(--border-strong)] bg-[var(--bg-subtle)]"
+              >
+                <img
+                  src="/rishi-portrait.jpg"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover object-[50%_17%] scale-[1.45] origin-[50%_18%]"
+                  draggable={false}
+                />
+              </motion.span>
+            )}
+          </AnimatePresence>
           <span className="truncate">~/rishi-phadale</span>
           {activeId && (
             <motion.span
