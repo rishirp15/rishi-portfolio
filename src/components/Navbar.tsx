@@ -90,10 +90,10 @@ export function Navbar({
                 className="shrink-0 h-[22px] rounded-full overflow-hidden ring-1 ring-[var(--border-strong)] bg-[var(--bg-subtle)]"
               >
                 <img
-                  src="/rishi-portrait.jpg"
+                  src={dark ? '/rishi-portrait-dark.jpg' : '/rishi-portrait.jpg'}
                   alt=""
                   aria-hidden="true"
-                  className="h-full w-full object-cover object-[50%_17%] scale-[1.45] origin-[50%_18%]"
+                  className="h-full w-full object-cover object-top scale-[1.25] origin-[50%_15%]"
                   draggable={false}
                 />
               </motion.span>
