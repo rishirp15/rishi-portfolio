@@ -292,7 +292,7 @@ export function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-[8vh] sm:pt-[14vh] px-4"
         >
           <motion.div
             role="dialog"
@@ -313,7 +313,7 @@ export function CommandPalette({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to section, open terminal, run action..."
-                className="w-full bg-transparent text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none"
+                className="w-full bg-transparent text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none"
               />
               <kbd className="rounded border border-[var(--border)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-faint)]">
                 esc

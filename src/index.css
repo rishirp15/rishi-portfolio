@@ -3,33 +3,37 @@
 @tailwind utilities;
 
 :root {
-  --bg: #fafafa;
-  --bg-subtle: #f2f3f5;
+  --bg: #f8fafc;
+  --bg-subtle: #f1f5f9;
   --surface: #ffffff;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text: #111315;
-  --text-muted: #525866;
-  --text-faint: #71717a;
-  --accent: #0f766e;
-  --accent-soft: rgba(15, 118, 110, 0.1);
-  --spotlight: rgba(15, 118, 110, 0.07);
-  --dot-color: rgba(17, 19, 21, 0.085);
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-faint: #64748b;
+  --accent: #0284c7;
+  --accent-secondary: #0d9488;
+  --accent-soft: rgba(2, 132, 199, 0.09);
+  --spotlight: rgba(2, 132, 199, 0.08);
+  --dot-color: rgba(15, 23, 42, 0.09);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 0 0 1px rgba(15, 23, 42, 0.02);
 }
 
 html.dark {
-  --bg: #0b0c0e;
-  --bg-subtle: #121417;
-  --surface: #15171b;
-  --border: #23262c;
-  --border-strong: #32363f;
-  --text: #eceef2;
-  --text-muted: #98a0ad;
-  --text-faint: #6c7380;
-  --accent: #34d399;
-  --accent-soft: rgba(52, 211, 153, 0.12);
-  --spotlight: rgba(52, 211, 153, 0.09);
-  --dot-color: rgba(236, 238, 242, 0.075);
+  --bg: #090a0d;
+  --bg-subtle: #11131a;
+  --surface: #141720;
+  --border: #232836;
+  --border-strong: #333b4f;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+  --accent: #38bdf8;
+  --accent-secondary: #34d399;
+  --accent-soft: rgba(56, 189, 248, 0.11);
+  --spotlight: rgba(56, 189, 248, 0.09);
+  --dot-color: rgba(241, 245, 249, 0.075);
+  --card-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
 }
 
 @layer base {
@@ -57,12 +61,17 @@ html.dark {
 .bg-dot-grid {
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 15%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 60% at 50% 15%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 15%, #000 35%, transparent 100%);
+}
+
+.card-elevated {
+  box-shadow: var(--card-shadow);
 }
 
 .spotlight-surface {
   position: relative;
+  box-shadow: var(--card-shadow);
 }
 
 .spotlight-surface::before {
@@ -82,6 +91,15 @@ html.dark {
 
 .spotlight-surface:hover::before {
   opacity: 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media print {

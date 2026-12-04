@@ -307,7 +307,7 @@ export function InteractiveTerminal({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           transition={{ duration: 0.24, ease: REVEAL_EASE }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/95 backdrop-blur-md shadow-2xl overflow-hidden"
+          className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] max-w-2xl max-h-[75dvh] flex flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/95 backdrop-blur-md shadow-2xl overflow-hidden"
           role="dialog"
           aria-label="Interactive portfolio terminal"
         >
@@ -331,7 +331,7 @@ export function InteractiveTerminal({
           </div>
 
           {/* Quick command chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] px-3.5 py-2">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] px-3.5 py-2 shrink-0">
             {QUICK_COMMANDS.map((c) => (
               <button
                 key={c}
@@ -348,7 +348,7 @@ export function InteractiveTerminal({
           <div
             ref={scrollRef}
             onClick={() => inputRef.current?.focus()}
-            className="h-60 overflow-y-auto px-4 py-3 font-mono text-xs space-y-1 cursor-text"
+            className="h-48 sm:h-60 overflow-y-auto px-4 py-3 font-mono text-xs space-y-1 cursor-text"
           >
             {lines.map((line) => (
               <div
@@ -359,7 +359,7 @@ export function InteractiveTerminal({
                     : line.kind === 'accent'
                       ? 'text-[var(--accent)]'
                       : line.kind === 'error'
-                        ? 'text-rose-400'
+                        ? 'text-rose-600 dark:text-rose-400'
                         : 'text-[var(--text-muted)]'
                 }`}
               >
@@ -369,7 +369,7 @@ export function InteractiveTerminal({
           </div>
 
           {/* Prompt */}
-          <div className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5 font-mono text-xs">
+          <div className="flex items-center gap-2 border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2.5 font-mono text-xs shrink-0">
             <span className="text-[var(--accent)]">$</span>
             <input
               ref={inputRef}
@@ -378,7 +378,7 @@ export function InteractiveTerminal({
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder='type a command (e.g. "help", "cat sarvboli")...'
-              className="w-full bg-transparent text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-xs text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none"
             />
           </div>
         </motion.div>

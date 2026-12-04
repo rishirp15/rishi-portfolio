@@ -43,7 +43,7 @@ export function StackSection() {
   }, [selectedSkill]);
 
   return (
-    <section id="stack" className="py-12 border-b border-[var(--border)]">
+    <section id="stack" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
       <Reveal>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">

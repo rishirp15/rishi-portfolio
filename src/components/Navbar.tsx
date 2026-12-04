@@ -72,14 +72,14 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-5 sm:px-8 py-3.5">
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 sm:px-8 py-3">
         <a
           href="#"
-          className="font-mono text-sm font-medium tracking-tight text-[var(--text)] hover:opacity-75 transition-opacity flex items-center gap-2"
+          className="min-w-0 font-mono text-xs sm:text-sm font-medium tracking-tight text-[var(--text)] hover:opacity-75 transition-opacity flex items-center gap-1.5"
         >
-          <span>~/rishi-phadale</span>
+          <span className="truncate">~/rishi-phadale</span>
           {activeId && (
-            <span className="hidden md:inline text-[11px] text-[var(--accent)]">
+            <span className="hidden md:inline shrink-0 text-[11px] text-[var(--accent)]">
               /{activeId}
             </span>
           )}
@@ -147,21 +147,24 @@ export function Navbar({
       {/* Compact mobile nav */}
       <nav
         aria-label="Mobile navigation"
-        className="flex sm:hidden items-center gap-4 overflow-x-auto px-5 pb-2.5 text-xs text-[var(--text-muted)]"
+        className="no-scrollbar flex sm:hidden items-center gap-2 overflow-x-auto px-4 pb-2.5 text-xs text-[var(--text-muted)]"
       >
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className={`whitespace-nowrap transition-colors ${
-              activeId === item.id
-                ? 'text-[var(--text)] font-medium'
-                : 'hover:text-[var(--text)]'
-            }`}
-          >
-            {item.label}
-          </a>
-        ))}
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeId === item.id;
+          return (
+            <a
+              key={item.href}
+              href={item.href}
+              className={`whitespace-nowrap rounded-md px-2 py-1 transition-colors ${
+                isActive
+                  ? 'bg-[var(--accent-soft)] text-[var(--text)] font-medium border border-[var(--accent)]/40'
+                  : 'border border-transparent hover:text-[var(--text)]'
+              }`}
+            >
+              {item.label}
+            </a>
+          );
+        })}
       </nav>
 
       {/* Subtle 1.5px scroll progress line */}

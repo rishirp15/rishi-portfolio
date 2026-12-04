@@ -34,7 +34,7 @@ export function ContactSection({
   };
 
   return (
-    <footer id="contact" className="py-12">
+    <footer id="contact" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12">
       <Reveal>
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
           <div className="max-w-md">

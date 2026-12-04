@@ -29,7 +29,7 @@ export function App() {
     setDark(isDark);
     document.documentElement.classList.toggle('dark', isDark);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#0B0C0E' : '#FAFAFA');
+    if (meta) meta.setAttribute('content', isDark ? '#090A0D' : '#F8FAFC');
   }, []);
 
   const setThemeMode = useCallback((mode?: 'dark' | 'light') => {
@@ -38,7 +38,7 @@ export function App() {
       document.documentElement.classList.toggle('dark', next);
       localStorage.setItem('theme', next ? 'dark' : 'light');
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', next ? '#0B0C0E' : '#FAFAFA');
+      if (meta) meta.setAttribute('content', next ? '#090A0D' : '#F8FAFC');
       return next;
     });
   }, []);
@@ -122,7 +122,7 @@ export function App() {
       </div>
 
       <SectionRail />
-      <ScrollToTop />
+      <ScrollToTop hidden={terminalOpen || commandOpen || resumeOpen} />
 
       <InteractiveTerminal
         open={terminalOpen}

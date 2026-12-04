@@ -104,7 +104,7 @@ export function ProjectsSection() {
   };
 
   return (
-    <section id="projects" className="py-12 border-b border-[var(--border)]">
+    <section id="projects" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
       <Reveal>
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">

@@ -73,10 +73,22 @@ function classifyToken(raw: string, hintBias: LangCode): { token: string; lang: 
 }
 
 const LANG_STYLE: Record<LangCode, { label: string; cls: string }> = {
-  hi: { label: 'HI', cls: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
-  mr: { label: 'MR', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
-  te: { label: 'TE', cls: 'border-sky-500/40 bg-sky-500/10 text-sky-400' },
-  en: { label: 'EN', cls: 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-muted)]' },
+  hi: {
+    label: 'HI',
+    cls: 'border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  },
+  mr: {
+    label: 'MR',
+    cls: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  },
+  te: {
+    label: 'TE',
+    cls: 'border-sky-500/40 bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  },
+  en: {
+    label: 'EN',
+    cls: 'border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-muted)]',
+  },
 };
 
 /* ---------- Lab 2: RAGTruth Hallucination & PECS Scorer ---------- */
@@ -227,9 +239,9 @@ export function LabsSection() {
   };
 
   return (
-    <section id="labs" className="py-12 border-b border-[var(--border)]">
+    <section id="labs" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
       <Reveal>
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)]">
               Interactive AI Labs
@@ -239,7 +251,7 @@ export function LabsSection() {
             </p>
           </div>
 
-          <div className="relative flex flex-wrap items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+          <div className="relative w-full sm:w-auto grid grid-cols-3 sm:flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
             {(
               [
                 { id: 'muril', label: 'MuRIL Tagger', icon: Languages },
@@ -254,7 +266,7 @@ export function LabsSection() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                  className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-md px-2 sm:px-2.5 py-1.5 sm:py-1 font-mono text-[10.5px] sm:text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'text-[var(--bg)] font-medium'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -267,7 +279,7 @@ export function LabsSection() {
                       className="absolute inset-0 -z-10 rounded-md bg-[var(--text)]"
                     />
                   )}
-                  <Icon className="h-3 w-3" />
+                  <Icon className="h-3 w-3 shrink-0" />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -316,7 +328,7 @@ export function LabsSection() {
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Type a code-mixed sentence (Hindi/Marathi/Telugu + English)..."
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2 font-mono text-xs sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-3.5 py-2 font-mono text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent)] transition-colors"
                 />
 
                 <div className="flex flex-wrap gap-2 pt-1 min-h-[44px]">
@@ -423,7 +435,7 @@ export function LabsSection() {
                             <span key={i}>
                               {part}
                               {i < arr.length - 1 && (
-                                <mark className="rounded bg-rose-500/20 px-1 text-rose-300 underline decoration-rose-400/70">
+                                <mark className="rounded bg-rose-500/15 px-1 text-rose-700 dark:text-rose-300 underline decoration-rose-500/70">
                                   {ragCase.flaggedSpan}
                                 </mark>
                               )}
@@ -444,7 +456,9 @@ export function LabsSection() {
                     </div>
                     <div
                       className={`mt-1 font-mono text-xs font-semibold ${
-                        ragCase.risk > 50 ? 'text-rose-400' : 'text-[var(--accent)]'
+                        ragCase.risk > 50
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-[var(--accent-secondary)]'
                       }`}
                     >
                       {ragCase.verdict}
@@ -469,7 +483,9 @@ export function LabsSection() {
                           animate={{ width: `${m.value}%` }}
                           transition={{ duration: 0.55, ease: REVEAL_EASE }}
                           className={`h-full ${
-                            m.value >= 75 ? 'bg-[var(--accent)]' : 'bg-rose-400'
+                            m.value >= 75
+                              ? 'bg-[var(--accent-secondary)]'
+                              : 'bg-rose-500'
                           }`}
                         />
                       </div>

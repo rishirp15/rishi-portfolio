@@ -5,7 +5,7 @@ import { SpotlightCard } from '../ui/SpotlightCard';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="py-12 border-b border-[var(--border)]">
+    <section id="experience" className="scroll-mt-28 sm:scroll-mt-20 py-10 sm:py-12 border-b border-[var(--border)]">
       <Reveal>
         <h2 className="font-mono text-xs uppercase tracking-widest text-[var(--text-faint)] mb-6">
           Experience

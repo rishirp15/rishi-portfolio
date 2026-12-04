@@ -81,9 +81,9 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
   return (
     <section
       ref={sectionRef}
-      className="pt-12 sm:pt-16 pb-12 border-b border-[var(--border)]"
+      className="pt-8 sm:pt-14 pb-10 sm:pb-12 border-b border-[var(--border)]"
     >
-      <div className="flex flex-col-reverse sm:flex-row sm:items-start sm:justify-between gap-8">
+      <div className="flex flex-col-reverse sm:flex-row sm:items-start sm:justify-between gap-6 sm:gap-8">
         <motion.div
           style={{ y: textY, opacity: textOpacity }}
           className="flex-1 min-w-0"
@@ -92,9 +92,9 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
             initial={{ opacity: 0, y: 14 }}
             animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
             transition={{ duration: 0.4, delay: 0.05, ease: REVEAL_EASE }}
-            className="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-muted)] mb-3"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-[11px] sm:text-xs text-[var(--text-muted)] mb-3.5"
           >
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-secondary)] animate-pulse" />
             <span>{PROFILE.location} · Open to AI/ML &amp; SWE internships</span>
           </motion.div>
 
@@ -156,7 +156,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.97 }}
               href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3 py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border-strong)] bg-[var(--text)] px-3.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 transition-opacity"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Email</span>
@@ -167,11 +167,11 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={handleCopyEmail}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                  <Check className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                   <span className="text-[var(--text)]">Copied</span>
                 </>
               ) : (
@@ -187,7 +187,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               whileTap={{ scale: 0.97 }}
               type="button"
               onClick={onOpenResume}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
             >
               <FileText className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               <span>Resume</span>
@@ -199,7 +199,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               href={PROFILE.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
             >
               <Github className="h-3.5 w-3.5" />
               <span>GitHub</span>
@@ -211,7 +211,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               href={PROFILE.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
             >
               <Linkedin className="h-3.5 w-3.5" />
               <span>LinkedIn</span>
@@ -223,7 +223,7 @@ export function HeroSection({ ready, onOpenResume }: HeroSectionProps) {
               href={PROFILE.youtube}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 sm:px-2.5 py-2 sm:py-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
             >
               <Youtube className="h-3.5 w-3.5" />
               <span>YouTube</span>
